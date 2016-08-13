@@ -24,7 +24,7 @@ The engine implements a very basic game loop that updates and requests OpenGL 2.
   * **gameStart()**: The very first gameplay logic that initializes the players and the scene.
   * **run()**: Loops while GameView's "playing" field is true and calls update and requestRender, which has GMGLRenderer call onDraw().  This loop also performs some basic fps limiting by calculating the time the thread runs and sleeping if greater than fpsCap.  This method should only ever be called from the gameLoop thread.
   * **update()**: Called until the game is over by run().  Checks if the game is over, otherwise runs in one of two states.
-    1. **scene.isActive()**: This is true while the scene has objects that are still moving in it.  Update will stay in this state until all movement is resolved.
+    1. **scene.isActive()**: This is true while the scene has objects that are still moving in it.  Update will stay in this state until all movement is resolved.  During this we also check to see if any players have died, and update the number of remaining players accordingly.
     2. **player turn**: Checks if this is the start of the player's turn, and sets up their weapon if it is.  The touch screen events also handled by GameView will be used to update the crosshair position, as well as change us into the charging weapon and firing states.  Once the weapon has been fired, we are moved to the next player, who's turn will start after the projectile, and any other movement is resolved by the scene.
   * **onTouchEvent(...)**: Called by Android when the user touches the screen and is used to determine where to aim the weapon and if we are charging/firing the weapon.
   * **pause()**: Called by onPause() in the GameManager and closes the gameLoop thread.
@@ -95,6 +95,8 @@ The engine implements a very basic game loop that updates and requests OpenGL 2.
   * **hasCollision(Transform)**: Passes the collision check to the collider, if it exists, or returns false.  Thus a collider must be attached to a transform to do collision checking, even though rectangle and circle return bounds information.
   * **addRenderer()**: Adds the appropriate renderer for the class, so that it can be drawn
   * **Top(), Bottom(), Left(), Right()**: Calls the collider's version, if it exists, otherwise the rectangle and circle classes provide a generic answer.  Since these are used for general object placement, all objects derived from Transform must implement them.
+  * **IsMoving()**: Used by the scene to determine if in needs to keep updating the object (only if the transform is in the active list).
+  * **IsDead()**: Only used by the fort and projectile currently, and is used by the scene and GameView.
 
 **Collider**
   * **Top(), Bottom(), Left(), Right()**: These are the bounds values that the collider calculates and stores.
@@ -106,6 +108,21 @@ The engine implements a very basic game loop that updates and requests OpenGL 2.
   * **setBounds(...)**: Attempts to set the bounds, even if is a different type, such as radius being given to a rectangle collider.
 
 #Objects and Weapons
+## Outline
+
+**Rectangle** Is the main object currently in the game, and it holds its height and width.  Outside of that it mostly implements the setDimensions, buildVertices, and Draw functions from the Transform.
+
+**Fort** Is the object that represents the players in the game.  They contain a health pool, which when depleted causes them to flag themselves dead.  The GameView, checks the IsDead when the scene is active to determine if any players died.  This object is actually rendered by 3 rectangle objects that the Fort has to keep track of.
+
+**Land** Currently exists only in name, and will be filled out later when terrain destruction is implemented.
+
+**Weapon** Is the only object to know where it exists but doesn't have a transform.  This has a crosshair to illustrate where it is aiming, and and can fire a weapon that direction.
+
+**Crosshair** 
+
+**Projectile**
+
+## Important Functions
 
 #Player
 
