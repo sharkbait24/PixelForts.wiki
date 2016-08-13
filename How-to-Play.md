@@ -1,3 +1,5 @@
+[Back Home](https://github.com/sharkbait24/PixelForts/wiki/Home)
+
 #Install
 
 To play the game on your phone you will first need to download the PixelForts.apk file from [here](https://github.com/sharkbait24/PixelForts/tree/master/app/build/outputs/apk). Note that this game requires Android API 9 (2.3 Gingerbread) or newer and the phone must be OpenGL 2.0 capable.  Once the file is on your phone, you can install it and play.
