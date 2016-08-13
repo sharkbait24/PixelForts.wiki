@@ -1,6 +1,6 @@
 #Install
 
-To play the game on your phone you will first need to download the PixelForts.apk file from [here](https://github.com/sharkbait24/PixelForts/tree/master/app/build/outputs/apk). Once the file is on your phone, you can install it and play.
+To play the game on your phone you will first need to download the PixelForts.apk file from [here](https://github.com/sharkbait24/PixelForts/tree/master/app/build/outputs/apk). Note that this game requires Android API 9 (2.3 Gingerbread) or newer and the phone must be OpenGL 2.0 capable.  Once the file is on your phone, you can install it and play.
 
 #Overview
 The game consists of 5 players play one at a time in order.  Each player can aim their weapon and then fire once for their turn.  Hitting a fort causes damage to it and when enough damage is done that player is dead and will no longer receive a turn.  The game continues until only one player remains.
