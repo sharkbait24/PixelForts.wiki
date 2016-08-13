@@ -1,3 +1,5 @@
+[Home Page](https://github.com/sharkbait24/PixelForts/wiki)
+
 #Overview
 
 The engine implements a very basic game loop that updates and requests OpenGL 2.0 rendering of the frame.  The game runs on essentially 3 threads.  The main Android UI thread that is run for user input, the OpenGL rendering thread and the GameView's thread run, which performs all of the updating and rendering requests.
