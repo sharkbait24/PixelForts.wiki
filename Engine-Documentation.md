@@ -116,16 +116,54 @@ The engine implements a very basic game loop that updates and requests OpenGL 2.
 
 **Land** Currently exists only in name, and will be filled out later when terrain destruction is implemented.
 
-**Weapon** Is the only object to know where it exists but doesn't have a transform.  This has a crosshair to illustrate where it is aiming, and and can fire a weapon that direction.
+**Weapon** Is the only object to know where it exists but doesn't have a transform.  This has a crosshair to illustrate where it is aiming, and and can fire a weapon that direction.  Also contains a maxCharge variable that is multiplied against the unit vector to determine the force vector applied to the particle.
 
-**Crosshair** 
+**Crosshair** Displays 5 rectangles to represent the crosshair and positions itself by a center position and a unit vector rotation relative to it.  This class also scales the size of the crosshair to give the user feedback as to how much charge they are placing on the weapon.  Because these rectangles exist only while the crosshair does, this class handles adding and removing of its rectangles from the RenderQueue.
 
-**Projectile**
+**Projectile** Extends the Rectangle class but contains a CircleCollider.  The thought is that when I get support for texturing in, a circle texture with opacity would be used for the projectile.  This class only handles setting up its renderer and collider and then checking for collisions.  If this collides with something, it attempts to apply damage to it.  
 
 ## Important Functions
 
-#Player
+**Rectangle**
+  * **addRenderer()**: Adds a RectangleRenderer to the object so it can be drawn.
+  * **setDimensions(...)**: Modifies the width and height of the rectangle and updates the collider and renderers if they are attached.  Again for now this is essentially the update method, but that will change.
+  * **Update()**: Currently just calls setDimensions, but later this will perform most of setDimension's functionality as it makes more sense.
+  * **Draw(...)**: Calls the RectangleRenderer's draw if this rectangle has a renderer attached.
+  * **Top(), Bottom(), Left(), Right()**: These bounds functions calculate off of the width and height if no collider exists, otherwise the collider's version is called.  Currently though, both the collider and this do the same calculation for bounds, but there is no collisions without a collider.
 
+**Fort**
+  * **setupFort(...)**: A truly horrible function that creates the 3 rectangles and their renderers that represent the fort and the single BoxCollider for collision detection for the fort.  This also sets the position and dimensions of the 3 rectangles.  This will be changed later to be more intuitive.
+  * **setDimensions(...)**: Calls setupFort, to reposition and size everything and then has the collider setup its bounds.
+  * **dealDamage(int)**: Should be called takeDamage, but decreases the health of the fort by the amount.  If the fort's health goes to 0, or below, the fort is set "dead".  That will be read by the GameView and the player will be removed from the game.
+  * **Draw(...)**: Loops through the 3 rectangles and calls Draw on each one.
+
+**Weapon**
+  * **UnitX()**: Returns the x component of the unit vector in the direction the weapon is aiming, from its center.
+  * **UnitY()**: Returns the y component of the unit vector.
+  * **CenterX()**: Returns the x value of the center of the weapon.  This class tracks this without a transform, so it cannot be moved.
+  * **CenterY()**: Returns the y value of the center of the weapon.
+  * **aim(x, y)**: Calculates the unit vector pointing in the direction of x, y from the center of the weapon and places the crosshair there.  These x and y must be in world coordinates, which means if you are trying to use touch x and y they need to be converted.  Look in the touch event in the GameView for how to do this.
+  * **charge(float percent)**: Adds a percentage of max charge to the charge field stored in the weapon.  This way we have a normalized way for charge to be generated in the game, even with different values.
+  * **Projectile fire()**: Creates a new projectile and gives it an initial force in the direction the weapon is aiming.  The created projectile is returned, which in this case is in the GameView run() function and then the projectile is sent to the scene.  In the future I'll probably just have the weapon give this directly to the scene.
+
+**Crosshair**
+  * **Crosshair(...)**: The constructor handles creating all of the rectangles and setting their initial position, along with adding them to the RenderQueue.
+  * **update(...)**: changes the crosshair's position by calculating new positions and calling update on each rectangle in the crosshair.
+  * **showCharge(percent)**: scale the 4 outerLines as the percent increases to give the user a visual aid to how muchcharge they are generating.  In the future I will probably change these outer lines to triangles.
+  * **destroy()**: Removes the rectangles from the RenderQueue.  This is necessary since the scene, which normally manages viewed objects, doesn't know about the crosshair.
+
+#Player
+## Outline
+
+**Player** The base class for the Human, and eventually the computer, which has a name, fort and weapon. There is currently little functionality in this class and it mainly just holds the Fort and Weapon classes together.
+
+**Human** This class is again a name only and contains no functionality currently.
+
+## Important Functions
+**Player**
+  * **buildFort()**: Has the player instantiate a new fort.
+  * **setWeapon(...)**: Sets the player's weapon to one that already exists.  This will eventually allow the player to select a weapon to create.
+  * **destroyWeapon()**: Calls destroy on the weapon, removing the crosshair from the RenderQueue.
 
 #Not Yet Supported
 
