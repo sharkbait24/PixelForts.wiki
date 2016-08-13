@@ -38,11 +38,42 @@ The engine implements a very basic game loop that updates and requests OpenGL 2.
   * **update()**: Goes through every Transform in the active list and calls its update and then checks if it has a collision with any fort or land in the scene.  It removes the object after if it is no longer moving, or dead.
 
 #Rendering
+## Outline
 
+**GMGLRenderer** Is the actual OpenGL renderer and maintains a "Model View Projection" matrix and camera so that the objects on the screen are rendered correctly even on different screen sizes.  The primary draw method onDraw that GameView calls is here, and it calls the RenderQueue to render everything it has.  Since the render mode is RENDER_WHEN_DIRTY, only objects in the RenderQueue, except when first created, will be drawn.  This also contains all of the shader code necessary to render the objects.
 
-GMGLRenderer
+**RenderQueue** Is a simple Linear Linked List of Transform references.  When the GMGLRenderer calls DrawAll, the RenderQueue goes through every node and calls Draw on them.
 
-RenderQueue
+**ObjectRenderer** Contains the generic rendering code and Draw function that will be used by all objects in the game.  This class is extended by each unique renderer type.
+
+**RectangleRenderer** Currently the only shape with fully implemented render code, and thus the only object that can actually be drawn.
+
+## Important Methods
+**GMGLRenderer**
+  * **onSurfaceCreated(...)**: Sets up the background color and loads / compiles the shaders, and sets up the rendering program.
+  * **onDrawFrame()**: Called when requestRender() is called in GameView.  Calculates the projection matrix and then calls the RenderQueue's DrawAll
+  * **static getGlProgram()**: Returns the glProgram that is used to draw all objects.
+  * **static getRenderQueue()**: Returns the RenderQueue.
+
+**RenderQueue**
+  * **Add(Transform)**: Adds a reference to the transform into the list, which will then be drawn on the next draw frame.
+  * **remove(Transform)**: Removes the reference to the transform, so that it will no longer be drawn.
+  * **DrawAll()": Calls draw on every transform in the list
+
+**ObjectRenderer**
+  * **setColor(float[])**: Sets the color to draw to red, green, blue, alpha values.
+  * **buildVertices(...)**: Builds the vertex buffer used to draw the object.  Derived renderers, such as RectangleRenderer, will need to call this with the appropriate values.  Look at the RectangleRenderer for what to do.
+  * **Draw(...)**: This builds every OpenGL ES 2.0 needs to draw the actual object.
+    1. **mvpMatrix** is given by the RenderQueue in the Draw call
+    2. **POINTS_PER_VERTEX** is pretty much always three since OpenGL wants to render 3D. (x, y, z)
+    3. **glProgram** can be retrieved from GMGLRenderer
+    4. **vertexStride** points per vertex times the byte size of each point
+    5. **vertexCount** number of vertices
+    6. **GL_TYPE** currently I only expect to support GLES20.GL_TRIANGLE_FAN (rectangles and circles later) or GLES20.GL_TRIANGLES (for triangles later).
+
+**RectangleRenderer**
+  * **setDimensions(...)**: Changes the coordinates used to build the vertices, do this before calling buildVertices.
+  * **buildVertices()**: Calls ObjectRenderer's buildVertices.
 
 #Movement and Physics
 
@@ -50,4 +81,4 @@ RenderQueue
 
 #Not Yet Supported
 
-**Circle ** and **Triangle** classes will eventually be implemented to include their own rendering code so that they can be used in game.  These also need to implement their own bounds updating for collision detection. 
+**Circle **, **Triangle**, and **TriangleRender** classes will eventually be implemented to include their own rendering code so that they can be used in game.  These also need to implement their own bounds updating for collision detection. 
