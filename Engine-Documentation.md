@@ -58,7 +58,7 @@ The engine implements a very basic game loop that updates and requests OpenGL 2.
 **RenderQueue**
   * **Add(Transform)**: Adds a reference to the transform into the list, which will then be drawn on the next draw frame.
   * **remove(Transform)**: Removes the reference to the transform, so that it will no longer be drawn.
-  * **DrawAll()": Calls draw on every transform in the list
+  * **DrawAll()**: Calls draw on every transform in the list
 
 **ObjectRenderer**
   * **setColor(float[])**: Sets the color to draw to red, green, blue, alpha values.
@@ -76,8 +76,39 @@ The engine implements a very basic game loop that updates and requests OpenGL 2.
   * **buildVertices()**: Calls ObjectRenderer's buildVertices.
 
 #Movement and Physics
+## Outline
+**Transform** Is the basic entity for almost everything in the game.  It contains a centerX and centerY value to determine the object's location in the world.  There is a lot of methods and bloat on this class because of this sadly, but that will be changed later.  The transform handles passing all draw and collision check questions to the appropriate class.  Movement and "physics" are also performed in this class.  Since Rectangle, Fort (and later Triangle and circle) all derive from Transform, dynamic binding makes everything work.
+
+**Collider** Is the base of the two current colliders and performs all of the collision detection.  This holds a general bounds values for quick collision checks, and then the hasCollision methods for exact checks.  Since the transform only looks at the base collider, any collider can be placed on any object.
+
+**RectangleCollider** Performs collision checks against a height and width.
+
+**CircleCollider** Performs collision checks against a radius.
+
+## Important Methods
+**Transform**
+  * **setCollider(Collider)**: References an existing collider, and tells it to reference this transform.  Thus in any derived class, the setCollider needs to call this one or the collider wont work.
+  * **Update()**: Applies gravity if needed and updates the center based on any applied forces.  This function is also performed in the derived classes to ensure that the renderer and collider are updated.
+  * **SetCenter(x, y)**: Changes the center values but does not update the collider's bounds, or change the renderer's coordinates.  Thus this is becoming a deprecated function.
+  * **Distance(...)**: Returns the distance between this transform and another (or an x, y point)
+  * **setDimensions(...)**: Changes the derived object's dimensions and updates the renderer and collider dimensions.  Currently this is the best function to ensure that all dimensions are correct, but that will be changed in the future.
+  * **hasCollision(Transform)**: Passes the collision check to the collider, if it exists, or returns false.  Thus a collider must be attached to a transform to do collision checking, even though rectangle and circle return bounds information.
+  * **addRenderer()**: Adds the appropriate renderer for the class, so that it can be drawn
+  * **Top(), Bottom(), Left(), Right()**: Calls the collider's version, if it exists, otherwise the rectangle and circle classes provide a generic answer.  Since these are used for general object placement, all objects derived from Transform must implement them.
+
+**Collider**
+  * **Top(), Bottom(), Left(), Right()**: These are the bounds values that the collider calculates and stores.
+  * **hasCollision(...)**: Performs the exact collision check, based on the type of colliders that are interacting.
+  * **setBounds(...)**: Recalculates the bounds with the new values passed in, and where the transform's center currently is.  Thus this function behaves like setDimensions, which makes it mandatory until a proper update function is created.
+
+**BoxCollider and CircleCollider**
+  * **hasCollision(...)**: A different function for each possible pairing of colliders.
+  * **setBounds(...)**: Attempts to set the bounds, even if is a different type, such as radius being given to a rectangle collider.
 
 #Objects and Weapons
+
+#Player
+
 
 #Not Yet Supported
 
